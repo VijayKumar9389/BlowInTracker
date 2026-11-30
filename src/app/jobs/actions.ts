@@ -375,3 +375,38 @@ export async function moveFolder(folderId: string, targetFolderId: string | null
     return { success: false, error: "Failed to move folder" };
   }
 }
+
+// Photo actions
+
+export async function addJobPhotos(
+  jobId: number,
+  photos: { url: string; key: string; filename: string }[]
+): Promise<ActionResult> {
+  try {
+    await prisma.jobPhoto.createMany({
+      data: photos.map((photo) => ({
+        jobId,
+        url: photo.url,
+        key: photo.key,
+        filename: photo.filename,
+      })),
+    });
+    revalidatePath("/jobs");
+    revalidatePath(`/jobs/${jobId}`);
+    return { success: true };
+  } catch {
+    return { success: false, error: "Failed to save photos" };
+  }
+}
+
+export async function deleteJobPhoto(photoId: string): Promise<ActionResult> {
+  try {
+    await prisma.jobPhoto.delete({
+      where: { id: photoId },
+    });
+    revalidatePath("/jobs");
+    return { success: true };
+  } catch {
+    return { success: false, error: "Failed to delete photo" };
+  }
+}

@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import type { Job, Folder } from "@prisma/client";
+import type { Folder } from "@prisma/client";
+import type { JobWithPhotos } from "@/lib/types";
 
 type JobViewSheetProps = {
   open: boolean;
   onClose: () => void;
   folder: Folder;
-  job: Job;
+  job: JobWithPhotos;
 };
 
 function formatDate(date: Date | null): string {
@@ -20,6 +21,12 @@ function formatDate(date: Date | null): string {
   }).format(new Date(date));
 }
 
+type Photo = {
+  id: string;
+  url: string;
+  filename: string;
+};
+
 export function JobViewSheet({
   open,
   onClose,
@@ -29,6 +36,7 @@ export function JobViewSheet({
   const sheetRef = useRef<HTMLDivElement>(null);
   const [isAnimating, setIsAnimating] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [lightboxPhoto, setLightboxPhoto] = useState<Photo | null>(null);
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 640);
@@ -128,6 +136,53 @@ export function JobViewSheet({
           <p className="text-2xl font-semibold text-ink">
             {((job.bags / job.sqft) * 100).toFixed(1)}
           </p>
+        </div>
+      )}
+
+      {/* Photos */}
+      {job.photos && job.photos.length > 0 && (
+        <div>
+          <p className="text-sm font-medium text-ink mb-3">Photos</p>
+          <div className="grid grid-cols-3 gap-2">
+            {job.photos.map((photo) => (
+              <button
+                key={photo.id}
+                type="button"
+                onClick={() => setLightboxPhoto(photo)}
+                className="aspect-square"
+              >
+                <img
+                  src={photo.url}
+                  alt={photo.filename}
+                  className="w-full h-full object-cover rounded-lg"
+                />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Lightbox */}
+      {lightboxPhoto && (
+        <div
+          className="fixed inset-0 z-[60] bg-black/90 flex items-center justify-center p-4"
+          onClick={() => setLightboxPhoto(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxPhoto(null)}
+            className="absolute top-4 right-4 w-10 h-10 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+          <img
+            src={lightboxPhoto.url}
+            alt={lightboxPhoto.filename}
+            className="max-w-full max-h-full object-contain rounded-lg"
+            onClick={(e) => e.stopPropagation()}
+          />
         </div>
       )}
     </>

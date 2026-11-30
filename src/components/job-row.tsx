@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import type { Job, Folder } from "@prisma/client";
+import type { Folder } from "@prisma/client";
 import { JobStatus } from "@prisma/client";
-import type { FolderWithRelations } from "@/lib/types";
+import type { FolderWithRelations, JobWithPhotos } from "@/lib/types";
 import { NextStepButton } from "./next-step-button";
 import { RowMenu, RowMenuItem, RowMenuDivider } from "./row-menu";
 import { JobSheet } from "./job-sheet";
@@ -12,7 +12,7 @@ import { MoveDialog } from "./move-dialog";
 import { deleteJob } from "@/app/jobs/actions";
 
 type JobRowProps = {
-  job: Job;
+  job: JobWithPhotos;
   folder: Folder;
   depth: number;
   lastRValue: number | null;

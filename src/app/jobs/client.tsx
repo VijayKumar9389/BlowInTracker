@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { FolderWithRelations, FilterType, Job } from "@/lib/types";
+import type { FolderWithRelations, FilterType, JobWithPhotos } from "@/lib/types";
 import { FolderTree } from "@/components/folder-tree";
 import { SummaryRow } from "@/components/summary-row";
 import { SearchInput } from "@/components/search-input";
@@ -10,7 +10,7 @@ import { AddFolderDialog } from "@/components/add-folder-dialog";
 
 type JobsPageClientProps = {
   folders: FolderWithRelations[];
-  jobs: Job[];
+  jobs: JobWithPhotos[];
   lastRValue: number | null;
 };
 

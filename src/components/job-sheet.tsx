@@ -2,14 +2,16 @@
 
 import { useState, useEffect, useRef, useTransition } from "react";
 import { JobStatus } from "@prisma/client";
-import type { Job, Folder } from "@prisma/client";
+import type { Folder } from "@prisma/client";
+import type { JobWithPhotos } from "@/lib/types";
 import { updateJob, createJob } from "@/app/jobs/actions";
+import { PhotoUpload } from "./photo-upload";
 
 type JobSheetProps = {
   open: boolean;
   onClose: () => void;
   folder: Folder;
-  job?: Job | null;
+  job?: JobWithPhotos | null;
   mode?: "edit" | "complete";
   lastRValue?: number | null;
 };
@@ -308,6 +310,13 @@ export function JobSheet({
           <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted">sqft</span>
         </div>
       </div>
+
+      {/* Photos - only show for existing jobs */}
+      {job && (
+        <div className="mb-6">
+          <PhotoUpload jobId={job.id} photos={job.photos} />
+        </div>
+      )}
     </>
   );
 

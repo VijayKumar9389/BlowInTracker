@@ -31,19 +31,32 @@ model Folder {
 }
 
 model Job {
-  id          Int       @id @default(autoincrement())
+  id          Int        @id @default(autoincrement())
   name        String
   folderId    String
-  folder      Folder    @relation(fields: [folderId], references: [id])
-  status      JobStatus @default(WAITING)
+  folder      Folder     @relation(fields: [folderId], references: [id])
+  status      JobStatus  @default(WAITING)
   rValue      Int?
   bags        Int?
   sqft        Int?
   completedAt DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  photos      JobPhoto[]
 
   @@index([folderId])
+}
+
+model JobPhoto {
+  id        String   @id @default(cuid())
+  jobId     Int
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  url       String
+  key       String   // uploadthing file key for deletion
+  filename  String
+  createdAt DateTime @default(now())
+
+  @@index([jobId])
 }
 
 enum JobStatus {

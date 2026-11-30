@@ -1,26 +1,29 @@
 import { prisma } from "@/lib/db";
 import { JobsPageClient } from "./client";
-import type { FolderWithRelations } from "@/lib/types";
-import type { Job } from "@prisma/client";
+import type { FolderWithRelations, JobWithPhotos } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+
+const jobsWithPhotos = {
+  include: { photos: true },
+};
 
 async function getFoldersWithJobs(): Promise<FolderWithRelations[]> {
   const folders = await prisma.folder.findMany({
     where: { parentId: null },
     include: {
-      jobs: true,
+      jobs: jobsWithPhotos,
       children: {
         include: {
-          jobs: true,
+          jobs: jobsWithPhotos,
           children: {
             include: {
-              jobs: true,
+              jobs: jobsWithPhotos,
               children: {
                 include: {
-                  jobs: true,
+                  jobs: jobsWithPhotos,
                   children: {
-                    include: { jobs: true, children: true },
+                    include: { jobs: jobsWithPhotos, children: true },
                   },
                 },
               },
@@ -35,8 +38,8 @@ async function getFoldersWithJobs(): Promise<FolderWithRelations[]> {
   return folders as FolderWithRelations[];
 }
 
-function getAllJobs(folders: FolderWithRelations[]): Job[] {
-  const jobs: Job[] = [];
+function getAllJobs(folders: FolderWithRelations[]): JobWithPhotos[] {
+  const jobs: JobWithPhotos[] = [];
 
   function collect(folder: FolderWithRelations) {
     jobs.push(...folder.jobs);
@@ -47,7 +50,7 @@ function getAllJobs(folders: FolderWithRelations[]): Job[] {
   return jobs;
 }
 
-function getLastRValue(jobs: Job[]): number | null {
+function getLastRValue(jobs: JobWithPhotos[]): number | null {
   // Get the most recently updated job with an rValue
   const jobsWithRValue = jobs
     .filter((j) => j.rValue !== null)
