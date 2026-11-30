@@ -19,7 +19,7 @@ const jobSchema = z.object({
   rValue: z.coerce.number().int().positive().optional().nullable(),
   bags: z.coerce.number().int().nonnegative().optional().nullable(),
   sqft: z.coerce.number().int().positive().optional().nullable(),
-  flag: z.coerce.boolean().optional(),
+  flag: z.preprocess((val) => val === "true" || val === true, z.boolean()).optional(),
   notes: z.string().optional().nullable(),
 });
 
