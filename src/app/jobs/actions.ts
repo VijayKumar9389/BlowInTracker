@@ -19,6 +19,8 @@ const jobSchema = z.object({
   rValue: z.coerce.number().int().positive().optional().nullable(),
   bags: z.coerce.number().int().nonnegative().optional().nullable(),
   sqft: z.coerce.number().int().positive().optional().nullable(),
+  flag: z.coerce.boolean().optional(),
+  notes: z.string().optional().nullable(),
 });
 
 export type ActionResult = {
@@ -133,6 +135,8 @@ export async function createJob(
     rValue?: number | null;
     bags?: number | null;
     sqft?: number | null;
+    flag?: boolean;
+    notes?: string | null;
   }
 ): Promise<ActionResult> {
   if (!data.name?.trim()) {
@@ -149,6 +153,8 @@ export async function createJob(
         rValue: data.rValue,
         bags: data.bags,
         sqft: data.sqft,
+        flag: data.flag || false,
+        notes: data.notes,
         completedAt: status === "COMPLETE" ? new Date() : null,
       },
     });
@@ -174,6 +180,8 @@ export async function updateJob(
     rValue: formData.get("rValue") || null,
     bags: formData.get("bags") || null,
     sqft: formData.get("sqft") || null,
+    flag: formData.get("flag") || false,
+    notes: formData.get("notes") || null,
   };
 
   const parsed = jobSchema.safeParse(rawData);
@@ -197,6 +205,8 @@ export async function updateJob(
         rValue: parsed.data.rValue,
         bags: parsed.data.bags,
         sqft: parsed.data.sqft,
+        flag: parsed.data.flag,
+        notes: parsed.data.notes,
         completedAt: isNewlyCompleted ? new Date() : undefined,
       },
     });

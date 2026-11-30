@@ -153,7 +153,14 @@ export function JobRow({
 
           {/* Name */}
           <div className={`flex-1 min-w-0 pr-4 ${getTextClass()}`}>
-            <div className="truncate">{job.name}</div>
+            <div className="flex items-center gap-1.5">
+              <span className="truncate">{job.name}</span>
+              {job.flag && (
+                <svg className="w-3.5 h-3.5 flex-shrink-0 text-amber-500" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+                </svg>
+              )}
+            </div>
           </div>
         </div>
 
@@ -262,7 +269,14 @@ export function JobRow({
 
           {/* Name and metrics */}
           <div className={`flex-1 min-w-0 pr-2 ${getTextClass()}`}>
-            <div className="truncate">{job.name}</div>
+            <div className="flex items-center gap-1.5">
+              <span className="truncate">{job.name}</span>
+              {job.flag && (
+                <svg className="w-3.5 h-3.5 flex-shrink-0 text-amber-500" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+                </svg>
+              )}
+            </div>
             {isComplete ? (
               <div className="text-xs text-muted">
                 {[

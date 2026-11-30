@@ -41,6 +41,8 @@ export function JobSheet({
   );
   const [bags, setBags] = useState(job?.bags || 0);
   const [sqft, setSqft] = useState(job?.sqft?.toString() || "");
+  const [flag, setFlag] = useState(job?.flag || false);
+  const [notes, setNotes] = useState(job?.notes || "");
 
   const showLastRValueHint = !job?.rValue && lastRValue && rValue === lastRValue;
 
@@ -61,6 +63,8 @@ export function JobSheet({
       setCustomRValue(defaultR && ![40, 50, 60].includes(defaultR) ? defaultR.toString() : "");
       setBags(job?.bags || 0);
       setSqft(job?.sqft?.toString() || "");
+      setFlag(job?.flag || false);
+      setNotes(job?.notes || "");
     }
   }, [job, open, lastRValue]);
 
@@ -111,6 +115,8 @@ export function JobSheet({
         if (finalRValue) formData.set("rValue", finalRValue.toString());
         formData.set("bags", bags.toString());
         if (sqft) formData.set("sqft", sqft);
+        formData.set("flag", flag.toString());
+        if (notes) formData.set("notes", notes);
 
         const result = await updateJob(job.id, formData);
         if (result.success) {
@@ -126,6 +132,8 @@ export function JobSheet({
           rValue: finalRValue,
           bags: bags || null,
           sqft: sqft ? parseInt(sqft) : null,
+          flag,
+          notes: notes || null,
         });
         if (result.success) onClose();
       }
@@ -308,6 +316,31 @@ export function JobSheet({
             className="w-full h-12 px-4 pr-14 bg-surface border border-line rounded-xl text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-1"
           />
           <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted">sqft</span>
+        </div>
+      </div>
+
+      {/* Flag and Notes */}
+      <div className="mb-6 flex items-start gap-4">
+        <button
+          type="button"
+          onClick={() => setFlag(!flag)}
+          className={`flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${
+            flag ? "bg-amber-100 text-amber-600" : "bg-surface text-muted hover:bg-line"
+          }`}
+          title={flag ? "Remove flag" : "Add flag"}
+        >
+          <svg className="w-5 h-5" fill={flag ? "currentColor" : "none"} stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+          </svg>
+        </button>
+        <div className="flex-1">
+          <textarea
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Notes (optional)"
+            rows={2}
+            className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-1 resize-none"
+          />
         </div>
       </div>
 

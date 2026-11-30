@@ -134,11 +134,13 @@ function countJobsRecursive(folder: FolderWithRelations): {
   complete: number;
   bags: number;
   sqft: number;
+  flags: number;
 } {
   let total = folder.jobs.length;
   let complete = folder.jobs.filter((j) => j.status === "COMPLETE").length;
   let bags = folder.jobs.reduce((sum, j) => sum + (j.bags || 0), 0);
   let sqft = folder.jobs.reduce((sum, j) => sum + (j.sqft || 0), 0);
+  let flags = folder.jobs.filter((j) => j.flag).length;
 
   for (const child of folder.children) {
     const childCounts = countJobsRecursive(child);
@@ -146,9 +148,10 @@ function countJobsRecursive(folder: FolderWithRelations): {
     complete += childCounts.complete;
     bags += childCounts.bags;
     sqft += childCounts.sqft;
+    flags += childCounts.flags;
   }
 
-  return { total, complete, bags, sqft };
+  return { total, complete, bags, sqft, flags };
 }
 
 function matchesFilter(folder: FolderWithRelations, filter: FilterType): boolean {
@@ -238,7 +241,7 @@ function FolderRow({
   const hasSubfolders = folder.children.length > 0;
   const hasJobs = folder.jobs.length > 0;
   const hasContents = hasSubfolders || hasJobs;
-  const { total, complete, bags: totalBags, sqft: totalSqft } = countJobsRecursive(folder);
+  const { total, complete, bags: totalBags, sqft: totalSqft, flags } = countJobsRecursive(folder);
   const progressPercent = total > 0 ? (complete / total) * 100 : 0;
   const allComplete = total > 0 && total === complete;
   const isEmpty = total === 0;
@@ -337,8 +340,16 @@ function FolderRow({
 
           {/* Name block */}
           <div className="flex-1 min-w-0 pr-4 text-ink">
-            <div className={`truncate ${isTopLevel ? "font-semibold text-base" : "font-medium"}`}>
-              {folder.name}
+            <div className={`flex items-center gap-1.5 ${isTopLevel ? "font-semibold text-base" : "font-medium"}`}>
+              <span className="truncate">{folder.name}</span>
+              {flags > 0 && (
+                <span className="flex items-center gap-0.5 text-amber-500 flex-shrink-0">
+                  <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+                  </svg>
+                  <span className="text-xs font-medium">{flags}</span>
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -466,8 +477,16 @@ function FolderRow({
 
           {/* Name block */}
           <div className="flex-1 min-w-0 pr-2 text-ink">
-            <div className={`truncate ${isTopLevel ? "font-semibold" : "font-medium"}`}>
-              {folder.name}
+            <div className={`flex items-center gap-1.5 ${isTopLevel ? "font-semibold" : "font-medium"}`}>
+              <span className="truncate">{folder.name}</span>
+              {flags > 0 && (
+                <span className="flex items-center gap-0.5 text-amber-500 flex-shrink-0">
+                  <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+                  </svg>
+                  <span className="text-xs font-medium">{flags}</span>
+                </span>
+              )}
             </div>
             {isEmpty ? (
               <div className="text-xs text-muted">Empty</div>

@@ -39,6 +39,8 @@ model Job {
   rValue      Int?
   bags        Int?
   sqft        Int?
+  flag        Boolean    @default(false)
+  notes       String?
   completedAt DateTime?
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt

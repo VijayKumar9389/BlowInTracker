@@ -1,8 +1,7 @@
-import type { Job } from "@prisma/client";
-import type { FilterType } from "@/lib/types";
+import type { FilterType, JobWithPhotos } from "@/lib/types";
 
 type SummaryRowProps = {
-  jobs: Job[];
+  jobs: JobWithPhotos[];
   filter: FilterType;
   onFilterChange: (filter: FilterType) => void;
 };
