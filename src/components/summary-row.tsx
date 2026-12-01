@@ -12,6 +12,7 @@ export function SummaryRow({ jobs, filter, onFilterChange }: SummaryRowProps) {
   const readyJobs = jobs.filter((j) => j.status === "READY").length;
   const inProgressJobs = jobs.filter((j) => j.status === "IN_PROGRESS").length;
   const completeJobs = jobs.filter((j) => j.status === "COMPLETE").length;
+  const flaggedJobs = jobs.filter((j) => j.flag).length;
 
   const metrics = [
     { key: "all" as FilterType, label: "All", value: totalJobs },
@@ -19,11 +20,12 @@ export function SummaryRow({ jobs, filter, onFilterChange }: SummaryRowProps) {
     { key: "ready" as FilterType, label: "Ready", value: readyJobs },
     { key: "in_progress" as FilterType, label: "In progress", value: inProgressJobs },
     { key: "complete" as FilterType, label: "Complete", value: completeJobs },
+    { key: "flagged" as FilterType, label: "Flagged", value: flaggedJobs },
   ];
 
   return (
     <div className="border border-line rounded-2xl mb-6 overflow-hidden">
-      <div className="grid grid-cols-3 md:grid-cols-5 divide-x divide-line">
+      <div className="grid grid-cols-3 md:grid-cols-6 divide-x divide-line">
         {metrics.map((metric, index) => {
           const isActive = filter === metric.key;
           return (

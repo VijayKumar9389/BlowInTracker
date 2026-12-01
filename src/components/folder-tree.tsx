@@ -168,6 +168,9 @@ function matchesFilter(folder: FolderWithRelations, filter: FilterType): boolean
   if (filter === "complete") {
     return folder.jobs.some(job => job.status === "COMPLETE");
   }
+  if (filter === "flagged") {
+    return folder.jobs.some(job => job.flag);
+  }
   return true;
 }
 
@@ -263,7 +266,17 @@ function FolderRow({
     .filter((child) => hasMatchingDescendant(child, filter))
     .sort((a, b) => naturalSort(a.name, b.name));
 
-  const sortedJobs = [...folder.jobs].sort((a, b) => naturalSort(a.name, b.name));
+  const filteredJobs = folder.jobs.filter((job) => {
+    if (filter === "all") return true;
+    if (filter === "waiting") return job.status === "WAITING";
+    if (filter === "ready") return job.status === "READY";
+    if (filter === "in_progress") return job.status === "IN_PROGRESS";
+    if (filter === "complete") return job.status === "COMPLETE";
+    if (filter === "flagged") return job.flag;
+    return true;
+  });
+
+  const sortedJobs = [...filteredJobs].sort((a, b) => naturalSort(a.name, b.name));
 
   const handleRowClick = () => {
     if (hasContents) {

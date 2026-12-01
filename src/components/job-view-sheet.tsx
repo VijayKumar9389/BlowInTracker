@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import type { Folder } from "@prisma/client";
 import type { JobWithPhotos } from "@/lib/types";
 
@@ -36,7 +36,23 @@ export function JobViewSheet({
   const sheetRef = useRef<HTMLDivElement>(null);
   const [isAnimating, setIsAnimating] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  const [lightboxPhoto, setLightboxPhoto] = useState<Photo | null>(null);
+
+  const handleDownload = useCallback(async (photo: Photo) => {
+    try {
+      const response = await fetch(photo.url);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = photo.filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch {
+      window.open(photo.url, "_blank");
+    }
+  }, []);
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 640);
@@ -129,13 +145,22 @@ export function JobViewSheet({
         </div>
       </div>
 
-      {/* Bags per sqft if both values exist */}
-      {job.bags && job.sqft && (
-        <div className="bg-surface rounded-xl p-4 mb-6">
-          <p className="text-sm text-muted mb-1">Bags per 100 sqft</p>
-          <p className="text-2xl font-semibold text-ink">
-            {((job.bags / job.sqft) * 100).toFixed(1)}
-          </p>
+      {/* Flag and Notes */}
+      {(job.flag || job.notes) && (
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6">
+          {job.flag && (
+            <div className="flex items-center gap-2 text-amber-600 font-medium">
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+              </svg>
+              Flagged
+            </div>
+          )}
+          {job.notes && (
+            <p className={`text-sm text-ink ${job.flag ? "mt-2" : ""}`}>
+              {job.notes}
+            </p>
+          )}
         </div>
       )}
 
@@ -148,7 +173,7 @@ export function JobViewSheet({
               <button
                 key={photo.id}
                 type="button"
-                onClick={() => setLightboxPhoto(photo)}
+                onClick={() => handleDownload(photo)}
                 className="aspect-square"
               >
                 <img
@@ -159,30 +184,6 @@ export function JobViewSheet({
               </button>
             ))}
           </div>
-        </div>
-      )}
-
-      {/* Lightbox */}
-      {lightboxPhoto && (
-        <div
-          className="fixed inset-0 z-[60] bg-black/90 flex items-center justify-center p-4"
-          onClick={() => setLightboxPhoto(null)}
-        >
-          <button
-            type="button"
-            onClick={() => setLightboxPhoto(null)}
-            className="absolute top-4 right-4 w-10 h-10 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center"
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-          <img
-            src={lightboxPhoto.url}
-            alt={lightboxPhoto.filename}
-            className="max-w-full max-h-full object-contain rounded-lg"
-            onClick={(e) => e.stopPropagation()}
-          />
         </div>
       )}
     </>

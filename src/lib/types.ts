@@ -11,4 +11,4 @@ export type FolderWithRelations = Folder & {
   jobs: JobWithPhotos[];
 };
 
-export type FilterType = "all" | "waiting" | "ready" | "in_progress" | "complete";
+export type FilterType = "all" | "waiting" | "ready" | "in_progress" | "complete" | "flagged";

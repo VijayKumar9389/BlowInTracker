@@ -438,7 +438,7 @@ export function JobSheet({
       />
       <div
         ref={sheetRef}
-        className={`fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none`}
+        className={`fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none overflow-hidden`}
       >
         <div
           className={`bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col pointer-events-auto transition-all duration-200 ease-out ${
