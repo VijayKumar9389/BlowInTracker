@@ -32,7 +32,8 @@ export function JobSheet({
   // Form state
   const [name, setName] = useState(job?.name || "");
   const [status, setStatus] = useState<JobStatus>(job?.status || "WAITING");
-  const defaultRValue = job?.rValue || lastRValue || null;
+  // Only use lastRValue for new jobs, not when editing existing jobs
+  const defaultRValue = job ? job.rValue : (lastRValue || null);
   const [rValue, setRValue] = useState<number | "other" | null>(
     defaultRValue ? ([40, 50, 60].includes(defaultRValue) ? defaultRValue : "other") : null
   );
@@ -44,7 +45,8 @@ export function JobSheet({
   const [flag, setFlag] = useState(job?.flag || false);
   const [notes, setNotes] = useState(job?.notes || "");
 
-  const showLastRValueHint = !job?.rValue && lastRValue && rValue === lastRValue;
+  // Only show hint for new jobs when lastRValue is pre-selected
+  const showLastRValueHint = !job && lastRValue && rValue === lastRValue;
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 640);
@@ -56,7 +58,8 @@ export function JobSheet({
   // Reset form when job changes
   useEffect(() => {
     if (open) {
-      const defaultR = job?.rValue || lastRValue || null;
+      // Only use lastRValue for new jobs, not when editing existing jobs
+      const defaultR = job ? job.rValue : (lastRValue || null);
       setName(job?.name || "");
       setStatus(job?.status || "WAITING");
       setRValue(defaultR ? ([40, 50, 60].includes(defaultR) ? defaultR : "other") : null);
@@ -319,29 +322,40 @@ export function JobSheet({
         </div>
       </div>
 
-      {/* Flag and Notes */}
-      <div className="mb-6 flex items-start gap-4">
+      {/* Flag toggle */}
+      <div className="mb-6">
         <button
           type="button"
           onClick={() => setFlag(!flag)}
-          className={`flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${
-            flag ? "bg-amber-100 text-amber-600" : "bg-surface text-muted hover:bg-line"
-          }`}
-          title={flag ? "Remove flag" : "Add flag"}
+          className="w-full flex items-center justify-between p-4 bg-surface rounded-xl transition-colors hover:bg-line/50"
         >
-          <svg className="w-5 h-5" fill={flag ? "currentColor" : "none"} stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
-          </svg>
+          <div className="flex items-center gap-3">
+            <svg className={`w-5 h-5 ${flag ? "text-amber-500" : "text-muted"}`} fill={flag ? "currentColor" : "none"} stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+            </svg>
+            <span className="text-sm font-medium text-ink">Flag this job</span>
+          </div>
+          <div className={`relative w-11 h-6 rounded-full transition-colors ${flag ? "bg-amber-500" : "bg-line"}`}>
+            <div
+              className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all"
+              style={{ left: flag ? "calc(100% - 22px)" : "2px" }}
+            />
+          </div>
         </button>
-        <div className="flex-1">
-          <textarea
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Notes (optional)"
-            rows={2}
-            className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-1 resize-none"
-          />
-        </div>
+
+        {/* Notes - only show when flagged */}
+        {flag && (
+          <div className="mt-3">
+            <textarea
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Add a note about this flag..."
+              rows={3}
+              autoFocus
+              className="w-full px-4 py-3 bg-surface border border-line rounded-xl text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-1 resize-none"
+            />
+          </div>
+        )}
       </div>
 
       {/* Photos - only show for existing jobs */}

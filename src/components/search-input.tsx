@@ -8,9 +8,9 @@ type SearchInputProps = {
 
 export function SearchInput({ value, onChange, placeholder = "Search folders and jobs" }: SearchInputProps) {
   return (
-    <div className="relative w-full sm:flex-1 sm:min-w-0">
+    <div className="relative flex items-center w-full sm:flex-1 sm:min-w-0 h-11 bg-surface rounded-full">
       <svg
-        className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted pointer-events-none"
+        className="absolute left-4 w-5 h-5 text-muted pointer-events-none"
         fill="none"
         stroke="currentColor"
         viewBox="0 0 24 24"
@@ -27,13 +27,13 @@ export function SearchInput({ value, onChange, placeholder = "Search folders and
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full h-11 pl-12 pr-10 bg-surface rounded-full text-base text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-1"
+        className="w-full h-full pl-12 pr-10 bg-transparent rounded-full text-base text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-1"
       />
       {value && (
         <button
           type="button"
           onClick={() => onChange("")}
-          className="absolute right-3 top-1/2 -translate-y-1/2 min-w-8 min-h-8 flex items-center justify-center text-muted hover:text-ink transition-colors"
+          className="absolute right-3 min-w-8 min-h-8 flex items-center justify-center text-muted hover:text-ink transition-colors"
           aria-label="Clear search"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

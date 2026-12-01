@@ -17,33 +17,33 @@ model User {
 }
 
 model Folder {
-  id        String     @id @default(cuid())
+  id        String   @id @default(cuid())
   name      String
-  area      String?    // "Main attic", "Garage"
+  area      String?
   parentId  String?
-  parent    Folder?    @relation("FolderTree", fields: [parentId], references: [id])
-  children  Folder[]   @relation("FolderTree")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  parent    Folder?  @relation("FolderTree", fields: [parentId], references: [id])
+  children  Folder[] @relation("FolderTree")
   jobs      Job[]
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
 
   @@index([parentId])
 }
 
 model Job {
   id          Int        @id @default(autoincrement())
-  name        String
   folderId    String
-  folder      Folder     @relation(fields: [folderId], references: [id])
   status      JobStatus  @default(WAITING)
   rValue      Int?
   bags        Int?
   sqft        Int?
-  flag        Boolean    @default(false)
-  notes       String?
-  completedAt DateTime?
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
+  completedAt DateTime?
+  name        String
+  flag        Boolean    @default(false)
+  notes       String?
+  folder      Folder     @relation(fields: [folderId], references: [id])
   photos      JobPhoto[]
 
   @@index([folderId])
@@ -52,11 +52,11 @@ model Job {
 model JobPhoto {
   id        String   @id @default(cuid())
   jobId     Int
-  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
   url       String
-  key       String   // uploadthing file key for deletion
+  key       String
   filename  String
   createdAt DateTime @default(now())
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
 
   @@index([jobId])
 }

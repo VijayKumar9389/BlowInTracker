@@ -215,7 +215,8 @@ export async function updateJob(
     return { success: true };
   } catch (error) {
     console.error("Prisma update error:", error);
-    return { success: false, error: "Failed to update job" };
+    const message = error instanceof Error ? error.message : "Failed to update job";
+    return { success: false, error: message };
   }
 }
 
@@ -411,12 +412,29 @@ export async function addJobPhotos(
 
 export async function deleteJobPhoto(photoId: string): Promise<ActionResult> {
   try {
+    // Get the photo first to retrieve the Uploadthing key
+    const photo = await prisma.jobPhoto.findUnique({
+      where: { id: photoId },
+    });
+
+    if (!photo) {
+      return { success: false, error: "Photo not found" };
+    }
+
+    // Delete from Uploadthing
+    const { UTApi } = await import("uploadthing/server");
+    const utapi = new UTApi();
+    await utapi.deleteFiles(photo.key);
+
+    // Delete from database
     await prisma.jobPhoto.delete({
       where: { id: photoId },
     });
+
     revalidatePath("/jobs");
     return { success: true };
-  } catch {
+  } catch (error) {
+    console.error("Failed to delete photo:", error);
     return { success: false, error: "Failed to delete photo" };
   }
 }
