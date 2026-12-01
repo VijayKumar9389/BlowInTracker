@@ -491,15 +491,22 @@ function FolderRow({
 
           {/* Name block */}
           <div className="flex-1 min-w-0 pr-2 text-ink">
-            <div className={`truncate ${isTopLevel ? "font-semibold" : "font-medium"}`}>
-              {folder.name}
+            <div className="flex items-center justify-between gap-2">
+              <span className={`truncate ${isTopLevel ? "font-semibold" : "font-medium"}`}>
+                {folder.name}
+              </span>
+              {!isEmpty && (
+                <span className={`text-xs flex-shrink-0 tabular-nums ${allComplete ? "text-complete" : "text-muted"}`}>
+                  {complete}/{total}
+                </span>
+              )}
+              {isEmpty && (
+                <span className="text-xs flex-shrink-0 text-muted/60">Empty</span>
+              )}
             </div>
-            {isEmpty ? (
-              <div className="text-xs text-muted">Empty</div>
-            ) : (
+            {!isEmpty && (totalBags > 0 || totalSqft > 0 || flags > 0) && (
               <div className="text-xs text-muted">
                 {[
-                  <span key="done">{complete} of {total} done</span>,
                   totalBags > 0 ? <span key="bags"><span className="font-semibold text-ink">{totalBags}</span> bags</span> : null,
                   totalSqft > 0 ? <span key="sqft">{totalSqft.toLocaleString()} sqft</span> : null,
                   flags > 0 ? <span key="flags" className="text-amber-500"><span className="font-medium">{flags}</span> flagged</span> : null,
